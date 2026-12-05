@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VyaySetu — Website Workflow Document</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&family=Segoe+UI:wght@400;600;700&display=swap');
+  :root{--navy:#0f2a4a;--navy2:#16395f;--accent:#2f80ed;--gold:#f2a600;--ok:#1a9850;--warn:#e07b39;--bad:#c0392b;--bg:#f4f6fa;--line:#dde3ef}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:"Segoe UI",system-ui,sans-serif;background:#fff;color:#1c2733;font-size:14.5px;line-height:1.65}
+  .cover{background:linear-gradient(140deg,var(--navy),var(--navy2));color:#fff;padding:60px 56px 48px;display:flex;align-items:center;gap:36px}
+  .cover-text h1{font-size:36px;letter-spacing:1px}
+  .cover-text h1 span{color:var(--gold)}
+  .cover-text p{opacity:.8;margin-top:8px;font-size:15px}
+  .cover-text .meta{margin-top:18px;font-size:13px;opacity:.65}
+  .cover-logo{width:200px;min-width:200px;background:#fff;border-radius:16px;padding:16px;text-align:center}
+  .cover-logo img{width:100%;height:auto}
+  .body{max-width:960px;margin:0 auto;padding:40px 48px}
+  h2{font-size:20px;color:var(--navy);border-bottom:2px solid var(--gold);padding-bottom:6px;margin:36px 0 16px}
+  h3{font-size:15px;color:var(--navy2);margin:22px 0 8px}
+  p{margin-bottom:10px}
+  ul,ol{padding-left:22px;margin-bottom:10px}
+  li{margin-bottom:4px}
+
+  /* flow steps */
+  .flow{display:flex;flex-wrap:wrap;gap:0;margin:18px 0}
+  .step{display:flex;align-items:stretch;gap:0}
+  .step-box{background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;min-width:130px;text-align:center;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}
+  .step-box.gold{background:var(--gold);color:var(--navy)}
+  .step-box.ok{background:var(--ok)}
+  .step-box.warn{background:var(--warn)}
+  .step-box.bad{background:var(--bad)}
+  .step-box.accent{background:var(--accent)}
+  .arrow{display:flex;align-items:center;padding:0 6px;color:#999;font-size:20px}
+
+  /* role table */
+  table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:13.5px}
+  th{background:var(--navy);color:#fff;padding:9px 12px;text-align:left;font-weight:600}
+  td{border:1px solid var(--line);padding:8px 12px;vertical-align:top}
+  tr:nth-child(even) td{background:#f8fafd}
+  .y{color:var(--ok);font-weight:700;text-align:center}
+  .n{color:var(--bad);font-weight:700;text-align:center}
+  .p{color:var(--warn);font-weight:700;text-align:center}
+  td:first-child{font-weight:600}
+
+  /* status pill */
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin:1px}
+  .pill.draft{background:#eef2f7;color:#64748b}
+  .pill.sub{background:#fff4dd;color:var(--warn)}
+  .pill.apv{background:#e2f6e9;color:var(--ok)}
+  .pill.rej{background:#fde8e4;color:var(--bad)}
+  .pill.ret{background:#e8f0fd;color:var(--accent)}
+
+  /* numbered list cards */
+  .steps-list{counter-reset:s;list-style:none;padding:0}
+  .steps-list li{counter-increment:s;padding:10px 14px 10px 52px;position:relative;border-left:3px solid var(--gold);margin-bottom:8px;background:#fafbfe;border-radius:0 8px 8px 0}
+  .steps-list li::before{content:counter(s);position:absolute;left:-1px;top:50%;transform:translateY(-50%);background:var(--gold);color:var(--navy);font-weight:800;font-size:13px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1}
+  .note{background:#fff8e6;border-left:4px solid var(--gold);padding:10px 14px;border-radius:0 8px 8px 0;font-size:13px;margin:10px 0;color:#6b4f10}
+  .info{background:#eef6ff;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 8px 8px 0;font-size:13px;margin:10px 0}
+
+  @media print{.body{padding:20px 24px}h2{page-break-before:auto}}
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-logo">
+    <img src="public/vyaysetu-logo.jpeg" alt="VyaySetu Logo" onerror="this.style.display='none'">
+  </div>
+  <div class="cover-text">
+    <h1>VyaySetu <span>Workflow Document</span></h1>
+    <p>Company Expenditure &amp; Operations Management System</p>
+    <p><b>Modules:</b> CAPEX · OPEX · STORE · REPAIR</p>
+    <div class="meta">Version 1.0 &nbsp;|&nbsp; December 2026 &nbsp;|&nbsp; Prepared from VyaySetu SRS v1.0</div>
+  </div>
+</div>
+
+<div class="body">
+
+<!-- 1. OVERVIEW -->
+<h2>1. System Overview</h2>
+<p>VyaySetu is a web-based expenditure and operations management system. It replaces manual Excel-based entry with controlled online entry, multi-user access, an approval workflow, and management reports.</p>
+<table>
+  <tr><th>Module</th><th>Purpose</th></tr>
+  <tr><td>CAPEX</td><td>Capital expenditure indents — machinery, equipment, IT assets</td></tr>
+  <tr><td>OPEX</td><td>Operating expenditure indents — consumables, services, day-to-day costs</td></tr>
+  <tr><td>STORE</td><td>Store and material transaction entries</td></tr>
+  <tr><td>REPAIR</td><td>Repair and maintenance requirement entries</td></tr>
+</table>
+
+<!-- 2. USER ROLES -->
+<h2>2. User Roles &amp; Access</h2>
+<table>
+  <tr><th>Role</th><th>CAPEX</th><th>OPEX</th><th>STORE</th><th>REPAIR</th><th>Masters</th><th>Users</th><th>Approve</th><th>Audit</th></tr>
+  <tr><td>Super Admin</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td></tr>
+  <tr><td>Approver</td><td class="p">View</td><td class="p">View</td><td class="p">View</td><td class="p">View</td><td class="n">✘</td><td class="n">✘</td><td class="y">✔</td><td class="n">✘</td></tr>
+  <tr><td>CAPEX User</td><td class="y">✔</td><td class="n">✘</td><td class="n">✘</td><td class="n">✘</td><td class="n">✘</td><td class="n">✘</td><td class="n">✘</td><td class="n">✘</td></tr>
+  <tr><td>OPEX User</td><td class="n">✘</td><td class="y">✔</td><td class="n">✘</td><td class="n">✘</td><td class="n">✘</td><td class="n">✘</td><td class="n">✘</td><td class="n">✘</td></tr>
+  <tr><td>Store User</td><td class="n">✘</td><td class="n">✘</td><td class="y">✔</td><td class="n">✘</td><td class="n">✘</td><td class="n">✘</td><td class="n">✘</td><td class="n">✘</td></tr>
+  <tr><td>Repair User</td><td class="n">✘</td><td class="n">✘</td><td class="n">✘</td><td class="y">✔</td><td class="n">✘</td><td class="n">✘</td><td class="n">✘</td><td class="n">✘</td></tr>
+  <tr><td>Viewer</td><td class="p">View only</td><td class="p">View only</td><td class="p">View only</td><td class="p">View only</td><td class="n">✘</td><td class="n">✘</td><td class="n">✘</td><td class="n">✘</td></tr>
+</table>
+<div class="note">A Super Admin can assign any combination of modules to a single user (multi-module access).</div>
+
+<!-- 3. LOGIN -->
+<h2>3. Login Workflow</h2>
+<ol class="steps-list">
+  <li>User opens <b>http://localhost:3001</b> in a browser.</li>
+  <li>The login screen appears with the VyaySetu logo on the left and the sign-in form on the right.</li>
+  <li>User enters <b>Username</b> and <b>Password</b> and clicks <b>Sign In</b>.</li>
+  <li>Server validates credentials. On success, a session is created (8-hour expiry).</li>
+  <li>User is redirected to the <b>Dashboard</b> and sees only the modules they are assigned to.</li>
+  <li>On failure, an error message is shown. No page navigation occurs.</li>
+  <li>To sign out, user clicks <b>Sign out</b> at the bottom of the sidebar. The session is destroyed.</li>
+</ol>
+<div class="info">Default Super Admin login: <b>admin</b> / <b>admin123</b> — change this password after first login.</div>
+
+<!-- 4. TRANSACTION WORKFLOW -->
+<h2>4. Transaction Entry &amp; Approval Workflow</h2>
+<p>The same workflow applies to all four modules (CAPEX, OPEX, STORE, REPAIR).</p>
+
+<h3>4.1 Status Flow</h3>
+<div class="flow">
+  <div class="step"><div class="step-box gold">Draft</div><div class="arrow">→</div></div>
+  <div class="step"><div class="step-box accent">Submitted</div><div class="arrow">→</div></div>
+  <div class="step"><div class="step-box ok">Approved</div></div>
+</div>
+<div class="flow" style="margin-top:4px">
+  <div class="step"><div class="step-box gold">Draft</div><div class="arrow">→</div></div>
+  <div class="step"><div class="step-box accent">Submitted</div><div class="arrow">→</div></div>
+  <div class="step"><div class="step-box bad">Rejected</div></div>
+</div>
+<div class="flow" style="margin-top:4px">
+  <div class="step"><div class="step-box gold">Draft</div><div class="arrow">→</div></div>
+  <div class="step"><div class="step-box accent">Submitted</div><div class="arrow">→</div></div>
+  <div class="step"><div class="step-box warn">Returned</div><div class="arrow">→</div></div>
+  <div class="step"><div class="step-box gold">Draft</div><div class="arrow">→</div></div>
+  <div class="step"><div class="step-box accent">Submitted</div><div class="arrow">→</div></div>
+  <div class="step"><div class="step-box ok">Approved</div></div>
+</div>
+
+<h3>4.2 Step-by-step</h3>
+<ol class="steps-list">
+  <li><b>Open module</b> — Click CAPEX / OPEX / STORE / REPAIR in the sidebar.</li>
+  <li><b>New Entry</b> — Click <b>+ New Entry</b> button. The entry form appears at the bottom.</li>
+  <li><b>Fill the form</b> — Enter Date, Description, Reason, Qty, Indent Amount. Select Budget Head, Department, Subdepartment, Location, Vendor from master dropdowns. Add PO No., PO Date, Remarks, Keywords as needed.</li>
+  <li><b>Save as Draft</b> — Click <b>Save as Draft</b>. The system auto-generates an Indent Reference (e.g. <code>OPE-2026-000001</code>) and Item No.</li>
+  <li><b>Submit for approval</b> — Click <b>Submit</b> in the entry row. Status changes to <span class="pill sub">Submitted</span>.</li>
+  <li><b>Approver reviews</b> — Approver or Super Admin opens the <b>Approvals</b> page, sees all Submitted entries.</li>
+  <li><b>Approve</b> — Approver clicks <b>Approve</b>. Status becomes <span class="pill apv">Approved</span>. Record is now read-only.</li>
+  <li><b>Reject</b> — Approver clicks <b>Reject</b>. Status becomes <span class="pill rej">Rejected</span>.</li>
+  <li><b>Return for correction</b> — Approver clicks <b>Return</b>. Status becomes <span class="pill ret">Returned</span>. The entry owner can edit and resubmit.</li>
+  <li><b>Resubmit</b> — Owner corrects and clicks <b>Submit</b> again (available on Returned/Rejected drafts).</li>
+</ol>
+
+<h3>4.3 Statuses at a glance</h3>
+<table>
+  <tr><th>Status</th><th>Who sets it</th><th>What it means</th><th>Next action</th></tr>
+  <tr><td><span class="pill draft">Draft</span></td><td>System (on save)</td><td>Entry saved, not yet sent for approval</td><td>Owner submits or edits</td></tr>
+  <tr><td><span class="pill sub">Submitted</span></td><td>Entry owner</td><td>Sent for approver review</td><td>Approver acts</td></tr>
+  <tr><td><span class="pill apv">Approved</span></td><td>Approver / Super Admin</td><td>Fully authorised, read-only</td><td>No further action</td></tr>
+  <tr><td><span class="pill rej">Rejected</span></td><td>Approver / Super Admin</td><td>Not approved; owner should review</td><td>Owner may resubmit</td></tr>
+  <tr><td><span class="pill ret">Returned</span></td><td>Approver / Super Admin</td><td>Sent back for correction</td><td>Owner corrects and resubmits</td></tr>
+</table>
+
+<!-- 5. ENTRY FIELDS -->
+<h2>5. Transaction Fields</h2>
+<p>These match the original VyaySetu workbook column structure (CAPEX / OPEX / STORE / REPAIR share the same form).</p>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Rule</th></tr>
+  <tr><td>Financial Year</td><td>Dropdown (master)</td><td>Required</td></tr>
+  <tr><td>Company</td><td>Dropdown (master)</td><td>Required</td></tr>
+  <tr><td>Indent Ref</td><td>Auto-generated</td><td>e.g. CAP-2026-000001 · unique · read-only</td></tr>
+  <tr><td>Item No.</td><td>Auto-generated</td><td>Sequential within date · read-only</td></tr>
+  <tr><td>Date</td><td>Date picker</td><td>Required · defaults to today · multiple entries per date allowed</td></tr>
+  <tr><td>Description</td><td>Text</td><td>Required</td></tr>
+  <tr><td>Reason for Requirement</td><td>Text</td><td>Recommended</td></tr>
+  <tr><td>Qty</td><td>Decimal number</td><td>Required · ≥ 0</td></tr>
+  <tr><td>Indent Amount (₹)</td><td>Decimal number</td><td>Required · ≥ 0</td></tr>
+  <tr><td>Budget Head</td><td>Dropdown (master)</td><td>Required</td></tr>
+  <tr><td>Department</td><td>Dropdown (master)</td><td>Required</td></tr>
+  <tr><td>Subdepartment</td><td>Dropdown (master)</td><td>Optional</td></tr>
+  <tr><td>Location</td><td>Dropdown (master)</td><td>Optional</td></tr>
+  <tr><td>Vendor</td><td>Dropdown (master)</td><td>Optional</td></tr>
+  <tr><td>PO No.</td><td>Text</td><td>Optional</td></tr>
+  <tr><td>PO Date</td><td>Date</td><td>Optional</td></tr>
+  <tr><td>Remarks</td><td>Text</td><td>Optional</td></tr>
+  <tr><td>Keyword(s)</td><td>Text (comma separated)</td><td>Optional · used for search</td></tr>
+</table>
+
+<!-- 6. PAGES -->
+<h2>6. Page-by-Page Guide</h2>
+
+<h3>Dashboard</h3>
+<ul>
+  <li>Shows KPI cards: total CAPEX / OPEX / STORE / REPAIR spend and entry counts.</li>
+  <li>Pending approvals count and today's entry count.</li>
+  <li>Bar charts: spend by Department and by Budget Head.</li>
+</ul>
+
+<h3>CAPEX / OPEX / STORE / REPAIR</h3>
+<ul>
+  <li>Filter bar: search by description/ref/keyword, filter by date and status.</li>
+  <li>Register table with Indent ref, Date, Description, Qty, Amount, Dept, Status, Actions.</li>
+  <li>New Entry form (opens inline).</li>
+  <li>Export button: downloads matching rows as Excel-compatible CSV.</li>
+</ul>
+
+<h3>Approvals</h3>
+<ul>
+  <li>Lists all <span class="pill sub">Submitted</span> transactions across all modules.</li>
+  <li>Approver / Super Admin can Approve, Reject or Return each entry.</li>
+</ul>
+
+<h3>Reports</h3>
+<ul>
+  <li>Monthly expenditure table broken down by module.</li>
+  <li>Export full register as Excel-compatible CSV.</li>
+  <li>Link to Approvals page for pending count.</li>
+</ul>
+
+<h3>Masters <small>(Super Admin only)</small></h3>
+<ul>
+  <li>Manage lookup values for: FY, Company, Type, Budget Head, Department, Subdepartment, Location, Vendor, Item.</li>
+  <li>Add new entries; deactivate existing ones (never hard-deleted if referenced by transactions).</li>
+</ul>
+
+<h3>Users <small>(Super Admin only)</small></h3>
+<ul>
+  <li>Create users with username, password, full name, role and module chips.</li>
+  <li>Edit role and assigned modules; activate/deactivate; reset password; delete.</li>
+</ul>
+
+<h3>Audit Log <small>(Super Admin only)</small></h3>
+<ul>
+  <li>Read-only list of every action: login, entry create/edit/delete, status changes, master changes, user changes.</li>
+  <li>Shows who, what, when.</li>
+</ul>
+
+<!-- 7. MASTERS SETUP -->
+<h2>7. First-Time Setup Checklist</h2>
+<ol class="steps-list">
+  <li>Sign in as <b>admin / admin123</b>. Change the admin password immediately from Users → Reset PW.</li>
+  <li>Go to <b>Masters</b>. Add all Financial Years (e.g. 2026-27, 2027-28), Companies, Budget Heads, Departments, Locations and Vendors your company uses.</li>
+  <li>Go to <b>Users</b>. Create individual accounts for each staff member. Assign the correct role and modules.</li>
+  <li>Have each user sign in and verify they can see only their assigned modules.</li>
+  <li>Create a test OPEX entry, submit it, and approve it to confirm the workflow end-to-end.</li>
+</ol>
+
+<!-- 8. EXPORT -->
+<h2>8. Export &amp; Reporting</h2>
+<ul>
+  <li><b>Module export</b>: on any CAPEX/OPEX/STORE/REPAIR page, click <b>⭳ Export Excel</b>. Downloads the filtered rows as CSV (opens in Excel). Columns match the original workbook: Indent, Item No., Date, Description, Reason, Qty, Indent Amt, Budget Head, Department, Location, Remarks.</li>
+  <li><b>Full register export</b>: on the Reports page, click <b>⭳ Export Full Register</b>. Downloads all rows the logged-in user has access to.</li>
+  <li>Access restrictions are enforced: users only export their own permitted data.</li>
+</ul>
+
+<!-- 9. TRANSACTION NUMBERING -->
+<h2>9. Transaction Numbering</h2>
+<table>
+  <tr><th>Module</th><th>Format</th><th>Example</th></tr>
+  <tr><td>CAPEX</td><td>CAP-YYYY-NNNNNN</td><td>CAP-2026-000001</td></tr>
+  <tr><td>OPEX</td><td>OPE-YYYY-NNNNNN</td><td>OPE-2026-000003</td></tr>
+  <tr><td>STORE</td><td>STR-YYYY-NNNNNN</td><td>STR-2026-000001</td></tr>
+  <tr><td>REPAIR</td><td>REP-YYYY-NNNNNN</td><td>REP-2026-000001</td></tr>
+</table>
+<p>Numbers are server-generated and concurrency-safe. Item No. is the Indent Ref suffixed with the daily count (e.g. <code>OPE-2026-000003/2</code>).</p>
+
+<!-- 10. STARTING THE SERVER -->
+<h2>10. How to Start the Website</h2>
+<ol class="steps-list">
+  <li>Open <b>File Explorer</b> and navigate to: <code>C:\Users\satyendra\.kiro\crew\workspace\vyaysetu-app\</code></li>
+  <li>Double-click <b>START.bat</b>.</li>
+  <li>A Node.js command window opens. Wait for the message: <code>VyaySetu running at http://localhost:3001</code></li>
+  <li>The browser opens automatically to <b>http://localhost:3001</b>.</li>
+  <li>To stop the server, close the command window.</li>
+</ol>
+<div class="note">The server must be running whenever you want to use the website. It does not start automatically on Windows boot unless you configure a Windows Task Scheduler job or a Windows Service (ask your IT team).</div>
+
+<br><br>
+<hr style="border:none;border-top:1px solid #dde3ef">
+<p style="font-size:12px;color:#999;text-align:center;margin-top:10px">VyaySetu Workflow Document · v1.0 · December 2026 · Internal use only</p>
+
+</div>
+</body>
+</html>
