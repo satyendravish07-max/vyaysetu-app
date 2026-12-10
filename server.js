@@ -317,11 +317,12 @@ app.get("/api/dashboard", auth, async (req, res) => {
       args.push(...u.modules);
     }
 
-    // FY / Period / Company filters
-    const { fy, period, company } = req.query;
+    // FY / Period / Company / Module filters
+    const { fy, period, company, moduleFilter } = req.query;
     let df = "";
     if (fy) { df += " AND fy=?"; args.push(fy); }
     if (company) { df += " AND company=?"; args.push(company); }
+    if (moduleFilter) { df += " AND module=?"; args.push(moduleFilter); }
     if (period) {
       if (period.startsWith("Q")) {
         const qMonths = { Q1:["04","05","06"], Q2:["07","08","09"], Q3:["10","11","12"], Q4:["01","02","03"] }[period];

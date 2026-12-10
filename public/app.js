@@ -160,6 +160,10 @@
             <option value="11">November</option><option value="12">December</option>
           </select>
           <select id="dCompany"><option value="">All Companies</option>${compList.map(c=>`<option>${esc(c)}</option>`).join("")}</select>
+          <select id="dModule">
+            <option value="">All Modules</option>
+            ${["CAPEX","OPEX","STORE","REPAIR"].filter(can).map(m=>`<option>${m}</option>`).join("")}
+          </select>
           <button class="btn-primary btn-sm" id="dApply" style="width:auto">Apply</button>
           <button class="btn-ghost btn-sm" id="dReset">Reset</button>
         </div>
@@ -170,17 +174,19 @@
       const fy = $("#dFY").value;
       const period = $("#dPeriod").value;
       const company = $("#dCompany").value;
+      const module = $("#dModule").value;
       const params = new URLSearchParams();
       if (fy) params.set("fy", fy);
       if (period) params.set("period", period);
       if (company) params.set("company", company);
+      if (module) params.set("moduleFilter", module);
       const d = await api("/api/dashboard?" + params.toString());
       const tot = {};
       d.totals.forEach(t => tot[t.module] = t);
       const all = ["CAPEX", "OPEX", "STORE", "REPAIR"].filter(can);
       const maxD = Math.max(1, ...d.byDept.map(x => x.total));
       const maxB = Math.max(1, ...d.byBudget.map(x => x.total));
-      const filterLabel = [fy, period, company].filter(Boolean).join(" · ") || "All data";
+      const filterLabel = [fy, period, company, module].filter(Boolean).join(" · ") || "All data";
       $("#dashContent").innerHTML = `
         <div class="grid kpi">
           ${all.map(m => `<div class="card kpi mod"><div class="val">₹ ${fmt(tot[m]?.total)}</div>
@@ -206,7 +212,7 @@
     loadDash();
     $("#dApply").addEventListener("click", loadDash);
     $("#dReset").addEventListener("click", () => {
-      $("#dFY").value = ""; $("#dPeriod").value = ""; $("#dCompany").value = "";
+      $("#dFY").value = ""; $("#dPeriod").value = ""; $("#dCompany").value = ""; $("#dModule").value = "";
       loadDash();
     });
   }
