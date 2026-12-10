@@ -347,11 +347,15 @@ app.get("/api/export", auth, async (req, res) => {
     }
     if (req.query.module && req.query.module !== "ALL") { sql += " AND module=?"; args.push(req.query.module); }
     const rows = await q(sql, args);
-    const head = "Indent,Item No.,Date,Description,Reason for Requirement,Qty,Indent (Amt),Budget Head,Department,Location,Remarks";
+    const head = "FY,Company,Type/Cat.,Indent,Item No.,Date,Description,Reason for Req.,Qty,Indent (Amt),Budget Head,Department,Subdepartment,Location,PO No.,PO Date,Remarks,Keyword,Status,Created By,Created At";
     const lines = [head];
     for (const r of rows) {
-      lines.push([r.indent_ref,r.item_no,r.date,r.description,r.reason,r.qty,r.amount,r.budget_head,r.department,r.location,r.remarks]
-        .map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(","));
+      lines.push([
+        r.fy, r.company, r.module, r.indent_ref, r.item_no, r.date,
+        r.description, r.reason, r.qty, r.amount, r.budget_head,
+        r.department, r.subdepartment, r.location, r.po_no, r.po_date,
+        r.remarks, r.keyword, r.status, r.created_by, r.created_at
+      ].map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(","));
     }
     res.setHeader("Content-Type","text/csv; charset=utf-8");
     res.setHeader("Content-Disposition","attachment; filename=vyaysetu_register.csv");
