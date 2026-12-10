@@ -208,20 +208,37 @@
           </div>
         </div>
         ${d.rows && d.rows.length ? `
-        <div class="card"><h3>Filtered Transactions <span class="muted" style="font-weight:400;font-size:13px">(${d.rows.length} records · ₹ ${fmt(d.rows.reduce((s,r)=>s+Number(r.amount||0),0))})</span></h3>
-          <table><thead><tr><th>Module</th><th>Indent</th><th>Date</th><th>Description</th><th>Dept</th><th>Budget Head</th><th>Qty</th><th>Amount</th><th>Status</th></tr></thead>
-          <tbody>${d.rows.map(r=>`<tr>
-            <td><b>${esc(r.module)}</b></td>
-            <td>${esc(r.indent_ref)}</td>
-            <td>${esc(r.date)}</td>
-            <td>${esc(r.description)}</td>
-            <td>${esc(r.department||"—")}</td>
-            <td>${esc(r.budget_head||"—")}</td>
-            <td>${fmt(r.qty)}</td>
-            <td>₹ ${fmt(r.amount)}</td>
-            <td><span class="status ${r.status}">${r.status}</span></td>
-          </tr>`).join("")}</tbody></table>
+        <div class="card" id="txCard"><h3>Filtered Transactions <span class="muted" style="font-weight:400;font-size:13px">(${d.rows.length} records · ₹ ${fmt(d.rows.reduce((s,r)=>s+Number(r.amount||0),0))})</span></h3>
+          <div id="txTable"></div>
+          <div class="pager" id="txPager"></div>
         </div>` : ""}`;
+
+      // paging
+      if (d.rows && d.rows.length) {
+        const PAGE = 20;
+        let pg = 1;
+        const pages = () => Math.ceil(d.rows.length / PAGE);
+        function drawPage() {
+          const start = (pg - 1) * PAGE;
+          const slice = d.rows.slice(start, start + PAGE);
+          document.getElementById("txTable").innerHTML = `<table><thead><tr>
+            <th>Module</th><th>Indent</th><th>Date</th><th>Description</th>
+            <th>Dept</th><th>Budget Head</th><th>Qty</th><th>Amount</th><th>Status</th>
+          </tr></thead><tbody>${slice.map(r=>`<tr>
+            <td><b>${esc(r.module)}</b></td><td>${esc(r.indent_ref)}</td><td>${esc(r.date)}</td>
+            <td>${esc(r.description)}</td><td>${esc(r.department||"—")}</td>
+            <td>${esc(r.budget_head||"—")}</td><td>${fmt(r.qty)}</td>
+            <td>₹ ${fmt(r.amount)}</td><td><span class="status ${r.status}">${r.status}</span></td>
+          </tr>`).join("")}</tbody></table>`;
+          document.getElementById("txPager").innerHTML = `
+            <button class="btn-ghost btn-sm" id="pgPrev" ${pg===1?"disabled":""}>← Prev</button>
+            <span style="font-size:13px;padding:0 14px">Page <b>${pg}</b> of ${pages()} &nbsp;·&nbsp; ${start+1}–${Math.min(start+PAGE,d.rows.length)} of ${d.rows.length} rows</span>
+            <button class="btn-ghost btn-sm" id="pgNext" ${pg===pages()?"disabled":""}>Next →</button>`;
+          document.getElementById("pgPrev")?.addEventListener("click",()=>{pg--;drawPage();document.getElementById("txCard")?.scrollIntoView({behavior:"smooth"});});
+          document.getElementById("pgNext")?.addEventListener("click",()=>{pg++;drawPage();document.getElementById("txCard")?.scrollIntoView({behavior:"smooth"});});
+        }
+        drawPage();
+      }
     }
 
     loadDash();

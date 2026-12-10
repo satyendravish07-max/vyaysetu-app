@@ -99,7 +99,8 @@ tr:hover td { background: #f8fafd; }
   font-weight: 700; letter-spacing: 1px; display: inline-block; padding: 6px 14px;
   border-radius: 999px; border: none; }
 
-.toast { position: fixed; bottom: 24px; right: 24px; background: var(--navy); color: #fff;
+.pager { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.pager button:disabled { opacity: .4; cursor: not-allowed; } bottom: 24px; right: 24px; background: var(--navy); color: #fff;
   padding: 12px 20px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.25);
   opacity: 0; transform: translateY(8px); transition: .25s; max-width: 340px; }
 .toast.show { opacity: 1; transform: none; }
