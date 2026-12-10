@@ -341,7 +341,10 @@ app.get("/api/dashboard", auth, async (req, res) => {
     const monthly = await q(`SELECT substr(date,1,7) m, module, SUM(amount) total FROM transactions ${filter} GROUP BY m, module ORDER BY m`, args);
     const byDept = await q(`SELECT department, SUM(amount) total FROM transactions ${filter} GROUP BY department ORDER BY total DESC LIMIT 10`, args);
     const byBudget = await q(`SELECT budget_head, SUM(amount) total FROM transactions ${filter} GROUP BY budget_head ORDER BY total DESC LIMIT 10`, args);
-    res.json({ totals, pending: Number(pending?.c||0), todays: Number(todays?.c||0), monthly, byDept, byBudget });
+    // return rows when any filter is applied
+    const hasFilter = fy || period || company || moduleFilter;
+    const rows = hasFilter ? await q(`SELECT * FROM transactions ${filter} ORDER BY date DESC, id DESC LIMIT 500`, args) : [];
+    res.json({ totals, pending: Number(pending?.c||0), todays: Number(todays?.c||0), monthly, byDept, byBudget, rows });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 

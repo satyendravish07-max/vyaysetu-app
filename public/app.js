@@ -206,7 +206,22 @@
               <div class="bar-track"><div class="bar-fill" style="width:${(x.total/maxB*100).toFixed(1)}%;background:var(--gold)"></div></div>
               <span>₹ ${fmt(x.total)}</span></div>`).join("") : `<div class="empty">No data</div>`}
           </div>
-        </div>`;
+        </div>
+        ${d.rows && d.rows.length ? `
+        <div class="card"><h3>Filtered Transactions <span class="muted" style="font-weight:400;font-size:13px">(${d.rows.length} records · ₹ ${fmt(d.rows.reduce((s,r)=>s+Number(r.amount||0),0))})</span></h3>
+          <table><thead><tr><th>Module</th><th>Indent</th><th>Date</th><th>Description</th><th>Dept</th><th>Budget Head</th><th>Qty</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>${d.rows.map(r=>`<tr>
+            <td><b>${esc(r.module)}</b></td>
+            <td>${esc(r.indent_ref)}</td>
+            <td>${esc(r.date)}</td>
+            <td>${esc(r.description)}</td>
+            <td>${esc(r.department||"—")}</td>
+            <td>${esc(r.budget_head||"—")}</td>
+            <td>${fmt(r.qty)}</td>
+            <td>₹ ${fmt(r.amount)}</td>
+            <td><span class="status ${r.status}">${r.status}</span></td>
+          </tr>`).join("")}</tbody></table>
+        </div>` : ""}`;
     }
 
     loadDash();
