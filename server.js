@@ -316,13 +316,30 @@ app.get("/api/dashboard", auth, async (req, res) => {
       mf = ` AND module IN (${u.modules.map(()=>"?").join(",")})`;
       args.push(...u.modules);
     }
-    const totals = await q(`SELECT module, COUNT(*) cnt, SUM(amount) total FROM transactions WHERE 1=1${mf} GROUP BY module`, args);
-    const pending = await q1(`SELECT COUNT(*) c FROM transactions WHERE status='Submitted'${mf}`, args);
+
+    // FY / Period / Company filters
+    const { fy, period, company } = req.query;
+    let df = "";
+    if (fy) { df += " AND fy=?"; args.push(fy); }
+    if (company) { df += " AND company=?"; args.push(company); }
+    if (period) {
+      if (period.startsWith("Q")) {
+        const qMonths = { Q1:["04","05","06"], Q2:["07","08","09"], Q3:["10","11","12"], Q4:["01","02","03"] }[period];
+        df += ` AND substr(date,6,2) IN (${qMonths.map(()=>"?").join(",")})`;
+        args.push(...qMonths);
+      } else if (period.length === 2) {
+        df += " AND substr(date,6,2)=?"; args.push(period);
+      }
+    }
+    const filter = `WHERE 1=1${mf}${df}`;
+
+    const totals = await q(`SELECT module, COUNT(*) cnt, SUM(amount) total FROM transactions ${filter} GROUP BY module`, args);
+    const pending = await q1(`SELECT COUNT(*) c FROM transactions WHERE status='Submitted'${mf}${df}`, args);
     const today = new Date().toISOString().slice(0,10);
-    const todays = await q1(`SELECT COUNT(*) c FROM transactions WHERE date=?${mf}`, [today,...args]);
-    const monthly = await q(`SELECT substr(date,1,7) m, module, SUM(amount) total FROM transactions WHERE 1=1${mf} GROUP BY m, module ORDER BY m`, args);
-    const byDept = await q(`SELECT department, SUM(amount) total FROM transactions WHERE 1=1${mf} GROUP BY department ORDER BY total DESC LIMIT 10`, args);
-    const byBudget = await q(`SELECT budget_head, SUM(amount) total FROM transactions WHERE 1=1${mf} GROUP BY budget_head ORDER BY total DESC LIMIT 10`, args);
+    const todays = await q1(`SELECT COUNT(*) c FROM transactions WHERE date=?${mf}${df}`, [today,...args]);
+    const monthly = await q(`SELECT substr(date,1,7) m, module, SUM(amount) total FROM transactions ${filter} GROUP BY m, module ORDER BY m`, args);
+    const byDept = await q(`SELECT department, SUM(amount) total FROM transactions ${filter} GROUP BY department ORDER BY total DESC LIMIT 10`, args);
+    const byBudget = await q(`SELECT budget_head, SUM(amount) total FROM transactions ${filter} GROUP BY budget_head ORDER BY total DESC LIMIT 10`, args);
     res.json({ totals, pending: Number(pending?.c||0), todays: Number(todays?.c||0), monthly, byDept, byBudget });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });

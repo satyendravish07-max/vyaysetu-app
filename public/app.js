@@ -137,32 +137,78 @@
 
   // ---------- dashboard ----------
   async function renderDashboard() {
-    const d = await api("/api/dashboard");
-    const tot = {};
-    d.totals.forEach(t => tot[t.module] = t);
-    const all = ["CAPEX", "OPEX", "STORE", "REPAIR"].filter(can);
-    const maxD = Math.max(1, ...d.byDept.map(x => x.total));
-  const maxB = Math.max(1, ...d.byBudget.map(x => x.total));
+    // build filter options from masters
+    const fyList = masters.filter(m => m.type === "FY").map(m => m.name);
+    const compList = masters.filter(m => m.type === "Company").map(m => m.name);
+
     $("#page").innerHTML = `
       ${pageHead("Dashboard", "Overview of your expenditure and operations")}
-      <div class="grid kpi">
-        ${all.map(m => `<div class="card kpi mod"><div class="val">₹ ${fmt(tot[m]?.total)}</div>
-          <div class="lbl">${m} · ${tot[m]?.cnt || 0} entries</div></div>`).join("")}
-        <div class="card kpi"><div class="val">${d.pending}</div><div class="lbl">Pending approvals</div></div>
-        <div class="card kpi"><div class="val">${d.todays}</div><div class="lbl">Entries today</div></div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="filterbar" id="dashFilters">
+          <select id="dFY"><option value="">All FY</option>${fyList.map(f=>`<option>${esc(f)}</option>`).join("")}</select>
+          <select id="dPeriod">
+            <option value="">Full Year</option>
+            <option value="Q1">Q1 (Apr–Jun)</option>
+            <option value="Q2">Q2 (Jul–Sep)</option>
+            <option value="Q3">Q3 (Oct–Dec)</option>
+            <option value="Q4">Q4 (Jan–Mar)</option>
+            <option value="01">January</option><option value="02">February</option>
+            <option value="03">March</option><option value="04">April</option>
+            <option value="05">May</option><option value="06">June</option>
+            <option value="07">July</option><option value="08">August</option>
+            <option value="09">September</option><option value="10">October</option>
+            <option value="11">November</option><option value="12">December</option>
+          </select>
+          <select id="dCompany"><option value="">All Companies</option>${compList.map(c=>`<option>${esc(c)}</option>`).join("")}</select>
+          <button class="btn-primary btn-sm" id="dApply" style="width:auto">Apply</button>
+          <button class="btn-ghost btn-sm" id="dReset">Reset</button>
+        </div>
       </div>
-      <div class="grid" style="grid-template-columns:1fr 1fr">
-        <div class="card"><h3>Spend by Department</h3>
-          ${d.byDept.length ? d.byDept.map(x => `<div class="bar-row"><span>${esc(x.department || "—")}</span>
-            <div class="bar-track"><div class="bar-fill" style="width:${(x.total / maxD * 100).toFixed(1)}%"></div></div>
-            <span>₹ ${fmt(x.total)}</span></div>`).join("") : `<div class="empty">No data yet</div>`}
+      <div id="dashContent"><div class="empty">Loading…</div></div>`;
+
+    async function loadDash() {
+      const fy = $("#dFY").value;
+      const period = $("#dPeriod").value;
+      const company = $("#dCompany").value;
+      const params = new URLSearchParams();
+      if (fy) params.set("fy", fy);
+      if (period) params.set("period", period);
+      if (company) params.set("company", company);
+      const d = await api("/api/dashboard?" + params.toString());
+      const tot = {};
+      d.totals.forEach(t => tot[t.module] = t);
+      const all = ["CAPEX", "OPEX", "STORE", "REPAIR"].filter(can);
+      const maxD = Math.max(1, ...d.byDept.map(x => x.total));
+      const maxB = Math.max(1, ...d.byBudget.map(x => x.total));
+      const filterLabel = [fy, period, company].filter(Boolean).join(" · ") || "All data";
+      $("#dashContent").innerHTML = `
+        <div class="grid kpi">
+          ${all.map(m => `<div class="card kpi mod"><div class="val">₹ ${fmt(tot[m]?.total)}</div>
+            <div class="lbl">${m} · ${tot[m]?.cnt || 0} entries</div></div>`).join("")}
+          <div class="card kpi"><div class="val">${d.pending}</div><div class="lbl">Pending approvals</div></div>
+          <div class="card kpi"><div class="val">${d.todays}</div><div class="lbl">Entries today</div></div>
         </div>
-        <div class="card"><h3>Spend by Budget Head</h3>
-          ${d.byBudget.length ? d.byBudget.map(x => `<div class="bar-row"><span>${esc(x.budget_head || "—")}</span>
-            <div class="bar-track"><div class="bar-fill" style="width:${(x.total / maxB * 100).toFixed(1)}%;background:var(--gold)"></div></div>
-            <span>₹ ${fmt(x.total)}</span></div>`).join("") : `<div class="empty">No data yet</div>`}
-        </div>
-      </div>`;
+        <p class="muted" style="margin-bottom:12px;font-size:13px">Showing: <b>${esc(filterLabel)}</b></p>
+        <div class="grid" style="grid-template-columns:1fr 1fr">
+          <div class="card"><h3>Spend by Department</h3>
+            ${d.byDept.length ? d.byDept.map(x => `<div class="bar-row"><span>${esc(x.department||"—")}</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${(x.total/maxD*100).toFixed(1)}%"></div></div>
+              <span>₹ ${fmt(x.total)}</span></div>`).join("") : `<div class="empty">No data</div>`}
+          </div>
+          <div class="card"><h3>Spend by Budget Head</h3>
+            ${d.byBudget.length ? d.byBudget.map(x => `<div class="bar-row"><span>${esc(x.budget_head||"—")}</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${(x.total/maxB*100).toFixed(1)}%;background:var(--gold)"></div></div>
+              <span>₹ ${fmt(x.total)}</span></div>`).join("") : `<div class="empty">No data</div>`}
+          </div>
+        </div>`;
+    }
+
+    loadDash();
+    $("#dApply").addEventListener("click", loadDash);
+    $("#dReset").addEventListener("click", () => {
+      $("#dFY").value = ""; $("#dPeriod").value = ""; $("#dCompany").value = "";
+      loadDash();
+    });
   }
 
   // ---------- transaction module pages ----------
